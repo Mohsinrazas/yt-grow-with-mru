@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Multi-Tab Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e1e2f, #252542);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border: 1px rgba(255, 255, 255, 0.1) solid;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: #ff0000;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        p {
+            color: #aaa;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ddd;
+            font-size: 0.9rem;
+        }
+
+        input[type="url"], input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #ff0000;
+            outline: none;
+            box-shadow: 0 0 8px rgba(255, 0, 0, 0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #ff0000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.1s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #cc0000;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .note {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #ffb703;
+            background: rgba(255, 183, 3, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #ffb703;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>YouTube Multi-Tab Player</h1>
+        <p>Apna YouTube Video/Shorts link paste karein aur multiple tabs me chalayein.</p>
+
+        <div class="input-group">
+            <label for="videoLink">YouTube Video / Shorts Link:</label>
+            <input type="url" id="videoLink" placeholder="https://www.youtube.com/watch?v=... ya https://youtube.com/shorts/..." required>
+        </div>
+
+        <div class="input-group">
+            <label for="tabCount">Kitne Tabs Kholne Hain? (Max: 25):</label>
+            <input type="number" id="tabCount" min="1" max="25" value="5">
+        </div>
+
+        <button class="btn" onclick="openMultiTabs()">Play Video</button>
+
+        <div class="note">
+            <strong>⚠️ Zaroori Note:</strong> Agar tabs open nahi ho rahe, to apne browser ke address bar me check karein aur <strong>"Pop-ups and redirects"</strong> ko <strong>Allow</strong> karein.
+        </div>
+    </div>
+
+    <script>
+        function openMultiTabs() {
+            const videoUrl = document.getElementById('videoLink').value.trim();
+            let tabCount = parseInt(document.getElementById('tabCount').value);
+
+            // Validations
+            if (!videoUrl) {
+                alert("Kindly pehle YouTube video ka link paste karein!");
+                return;
+            }
+
+            if (isNaN(tabCount) || tabCount < 1) {
+                alert("Kam se kam 1 tab zaroor select karein.");
+                return;
+            }
+
+            if (tabCount > 25) {
+                alert("Maximum limit 25 tabs ki hai!");
+                tabCount = 25;
+                document.getElementById('tabCount').value = 20;
+            }
+
+            // Extract Video ID (Works for Normal Videos, Shorts, and Mobile Links)
+            let videoId = "";
+            
+            // Standard and Mobile URLs (watch?v=... or youtu.be/...)
+            const regExpStandard = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            // Shorts URLs (/shorts/...)
+            const regExpShorts = /\/shorts\/([a-zA-Z0-9_-]+)/;
+
+            const matchStandard = videoUrl.match(regExpStandard);
+            const matchShorts = videoUrl.match(regExpShorts);
+
+            if (matchShorts && matchShorts[1]) {
+                videoId = matchShorts[1];
+            } else if (matchStandard && matchStandard[2].length === 11) {
+                videoId = matchStandard[2];
+            } else {
+                alert("Ye valid YouTube link nahi hai. Kripya sahi link paste karein.");
+                return;
+            }
+
+            // Final YouTube URL format for tabs (Autoplay feature included)
+            const finalUrl = `https://www.youtube.com/watch?v=${videoId}&autoplay=1`;
+
+            // Loop to open tabs
+            for (let i = 0; i < tabCount; i++) {
+                window.open(finalUrl, '_blank');
+            }
+        }
+    </script>
+
+</body>
+</html>
